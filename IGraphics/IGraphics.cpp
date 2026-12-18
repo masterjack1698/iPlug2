@@ -259,7 +259,12 @@ void IGraphics::SetControlValueAfterPopupMenu(IPopupMenu* pMenu)
     mInPopupMenu->OnContextSelection(pMenu ? pMenu->GetChosenItemIdx() : -1);
   else
     mInPopupMenu->OnPopupMenuSelection(!pMenu || pMenu->GetChosenItemIdx() == -1 ? nullptr : pMenu, mPopupMenuValIdx);
-  
+
+  // A nested popup menu (opened from within the selection callback) completes
+  // synchronously on Windows and clears mInPopupMenu before we get here.
+  if (!mInPopupMenu)
+    return;
+
   int nVals = mInPopupMenu->NVals();
 
   for (int v = 0; v < nVals; v++)
